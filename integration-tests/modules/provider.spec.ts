@@ -19,7 +19,7 @@ moduleIntegrationTestRunner<IFulfillmentModuleService>({
           require.resolve("@froze-labs/medusa-plugin-posti/providers/posti")
         ),
         id: "posti",
-        options: { environment: "test", apiKey: "test-api-key" },
+        options: { environment: "test", clientId: "test-client-id", clientSecret: "test-client-secret" },
       },
     ],
   },

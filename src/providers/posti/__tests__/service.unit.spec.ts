@@ -4,7 +4,7 @@ import PostiFulfillmentProviderService from "../service"
 describe("PostiFulfillmentProviderService", () => {
   const service = new PostiFulfillmentProviderService(
     {},
-    { environment: "test", apiKey: "test-api-key" }
+    { environment: "test", clientId: "test-client-id", clientSecret: "test-client-secret" }
   )
 
   it("validates options before Medusa registers the provider", () => {
