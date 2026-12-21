@@ -17,24 +17,28 @@ API v1 are not supported.
 
 Booking any of these needs OmaPosti Pro API v2, which the plugin does not support yet. Which
 services you can book depends on your Posti contract; some need a separate logistics or freight
-contract.
+contract. Service codes and routes are from Posti's
+[service matrix](https://www.posti.fi/en/servicematrix); the API takes them with a `PO` prefix
+(e.g. `PO2103`).
 
-| Shipping service | Status |
-| --- | --- |
-| Postipaketti, with pickup-point search | ⏳ |
-| Kotipaketti | ⏳ |
-| Pikkupaketti and Pikkupaketti ovelle | ⏳ |
-| Express | ⏳ |
-| Express-rahti | ⏳ |
-| Rahti | ⏳ |
-| Parcel Connect | ⏳ |
-| Parcel Connect Baltics | ⏳ |
-| Postipaketti Baltiaan | ⏳ |
-| PickUp Parcel | ⏳ |
-| Home Parcel | ⏳ |
-| Priority Parcel | ⏳ |
-| EMS | ⏳ |
-| Express Business Day parcel | ⏳ |
+| Shipping service | Code | Delivers to | Status |
+| --- | --- | --- | --- |
+| Postipaketti, with pickup-point search | 2103 | A pickup point in Finland, Åland, Estonia, Latvia or Lithuania | ⏳ |
+| Kotipaketti | 2104 | An address in Finland, Åland, Estonia, Latvia or Lithuania | ⏳ |
+| Pikkupaketti ovelle | 2461 | The door, in Finland or Åland | ⏳ |
+| Express-Paketti | 2102 | An address in Finland, Åland, Estonia, Latvia or Lithuania | ⏳ |
+| Express-Paketti Aamuksi, Express-Paketti Samana Päivänä | 2101, 2124 | An address in Finland or Åland | ⏳ |
+| Express-Rahti, also Aamuksi, Samana Päivänä and Illaksi 21 | 2144, 2143, 2142, 2145, 2155 | An address in Finland or Åland | ⏳ |
+| Posti Rahti | 2004 | An address in Finland or Åland | ⏳ |
+| PickUp Parcel, with pickup-point search | 2351 | A pickup point in Sweden or Denmark | ⏳ |
+| Home Parcel | 2352 | An address in Sweden or Denmark | ⏳ |
+| Parcel Connect | 2711 | A pickup point in 17 EU countries, the Baltics included | ⏳ |
+| Express Business Day Parcel | 2317 | An address in 26 European countries | ⏳ |
+| Priority | 2015 | Worldwide | ⏳ |
+| EMS | 2017 | Worldwide | ⏳ |
+| Return parcels: Palautus, Customer Return, Parcel Connect Return | 2108, 2358, 2718 | Back to you | ⏳ |
+
+Letters, pallet and bulk services, meal delivery and regional contract transport are not planned.
 
 ### Features
 
