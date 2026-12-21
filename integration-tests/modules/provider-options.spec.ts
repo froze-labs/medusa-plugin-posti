@@ -16,7 +16,7 @@ function loadProvider(options: Record<string, unknown>) {
 
 describe("Posti provider options at startup", () => {
   it("makes Medusa's provider loader fail on invalid options, without leaking values", async () => {
-    const loading = loadProvider({ apiKey: "SECRET999" })
+    const loading = loadProvider({ clientId: "test-client-id", clientSecret: "SECRET999" })
 
     await expect(loading).rejects.toThrow("Posti plugin: invalid options: environment: required")
     await expect(loading).rejects.not.toThrow("SECRET999")
@@ -24,7 +24,7 @@ describe("Posti provider options at startup", () => {
 
   it("loads with valid options", async () => {
     await expect(
-      loadProvider({ environment: "test", apiKey: "test-api-key" })
+      loadProvider({ environment: "test", clientId: "test-client-id", clientSecret: "test-client-secret" })
     ).resolves.not.toThrow()
   })
 })

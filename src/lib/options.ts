@@ -6,8 +6,12 @@ const nonEmpty = z.string().trim().min(1, "must not be empty")
 const optionsSchema = z.strictObject({
   /** Which Posti servers to use. Required, so nobody books live parcels by accident. */
   environment: z.enum(["test", "production"]),
-  /** OmaPosti Pro API key, created by the account's main user in OmaPosti Pro. */
-  apiKey: nonEmpty,
+  /**
+   * OAuth 2.0 client credentials of an application account user with the `shippingapi` role,
+   * created in Posti's developer portal. OmaPosti Pro API v2 does not accept v1 API keys.
+   */
+  clientId: nonEmpty,
+  clientSecret: nonEmpty,
 })
 
 export type PostiOptions = z.infer<typeof optionsSchema>
@@ -37,7 +41,8 @@ export function parsePostiOptions(input: unknown): PostiOptions {
 const expectedTypes: Record<string, string> = {
   options: "an object",
   environment: "a string",
-  apiKey: "a string",
+  clientId: "a string",
+  clientSecret: "a string",
 }
 
 function describeIssue(issue: z.core.$ZodIssue, input: unknown): string {

@@ -1,7 +1,11 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import { parsePostiOptions } from "../options"
 
-const valid = { environment: "test", apiKey: "test-api-key" }
+const valid = {
+  environment: "test",
+  clientId: "test-client-id",
+  clientSecret: "test-client-secret",
+}
 
 function parseError(input: unknown): MedusaError {
   try {
@@ -23,10 +27,14 @@ describe("parsePostiOptions", () => {
     )
   })
 
-  it("trims whitespace around the API key", () => {
-    expect(parsePostiOptions({ ...valid, apiKey: "  test-api-key\n" }).apiKey).toBe(
-      "test-api-key"
-    )
+  it("trims whitespace around the credentials", () => {
+    const options = parsePostiOptions({
+      ...valid,
+      clientId: "  test-client-id\n",
+      clientSecret: " test-client-secret ",
+    })
+    expect(options.clientId).toBe("test-client-id")
+    expect(options.clientSecret).toBe("test-client-secret")
   })
 
   it("rejects missing options as invalid data", () => {
@@ -35,25 +43,33 @@ describe("parsePostiOptions", () => {
     expect(error.type).toBe(MedusaError.Types.INVALID_DATA)
   })
 
-  it("names a missing API key", () => {
-    expect(parseError({ environment: "test" }).message).toContain("apiKey: required")
+  it("names each missing credential", () => {
+    const message = parseError({ environment: "test" }).message
+    expect(message).toContain("clientId: required")
+    expect(message).toContain("clientSecret: required")
   })
 
-  it("rejects a blank API key", () => {
-    expect(parseError({ ...valid, apiKey: "   " }).message).toContain(
-      "apiKey: must not be empty"
+  it("rejects the OmaPosti Pro v1 API key option", () => {
+    expect(parseError({ ...valid, apiKey: "v1-key" }).message).toContain(
+      "apiKey: unknown option"
     )
   })
 
-  it("reports an API key of the wrong type without revealing it", () => {
-    const message = parseError({ ...valid, apiKey: 987654321 }).message
-    expect(message).toContain("apiKey: must be a string")
+  it("rejects a blank client secret", () => {
+    expect(parseError({ ...valid, clientSecret: "   " }).message).toContain(
+      "clientSecret: must not be empty"
+    )
+  })
+
+  it("reports a client ID of the wrong type without revealing it", () => {
+    const message = parseError({ ...valid, clientId: 987654321 }).message
+    expect(message).toContain("clientId: must be a string")
     expect(message).not.toContain("required")
     expect(message).not.toContain("987654321")
   })
 
   it("names a missing environment", () => {
-    expect(parseError({ apiKey: "test-api-key" }).message).toContain("environment: required")
+    expect(parseError({ clientId: "test-client-id", clientSecret: "test-client-secret" }).message).toContain("environment: required")
   })
 
   it("rejects an unknown environment", () => {
@@ -63,7 +79,9 @@ describe("parsePostiOptions", () => {
   })
 
   it("rejects unknown keys so typos are caught", () => {
-    expect(parseError({ ...valid, apiKye: "x" }).message).toContain("apiKye: unknown option")
+    expect(parseError({ ...valid, clientSecert: "x" }).message).toContain(
+      "clientSecert: unknown option"
+    )
   })
 
   it("rejects options this plugin does not have", () => {
@@ -77,15 +95,20 @@ describe("parsePostiOptions", () => {
     expect(message).not.toContain("s3cret")
   })
 
-  it("never includes the API key in error messages", () => {
-    const message = parseError({ ...valid, apiKey: "secret-key-xyz", environment: "live" })
-      .message
+  it("never includes the credentials in error messages", () => {
+    const message = parseError({
+      ...valid,
+      clientId: "id-xyz",
+      clientSecret: "secret-xyz",
+      environment: "live",
+    }).message
     expect(message).toContain("environment")
-    expect(message).not.toContain("secret-key-xyz")
+    expect(message).not.toContain("id-xyz")
+    expect(message).not.toContain("secret-xyz")
   })
 
   it("asks for an object when the options are not one", () => {
-    expect(parseError("test-api-key").message).toContain("options: must be an object")
+    expect(parseError("test-client-secret").message).toContain("options: must be an object")
   })
 
   it("starts error messages with the plugin name", () => {
