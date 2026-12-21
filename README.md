@@ -5,16 +5,19 @@ Posti fulfillment plugin for Medusa.
 > **Unofficial.** This plugin is not made, endorsed or supported by Posti. "Posti" is used only
 > to describe which carrier the plugin works with.
 
-The plugin talks directly to Posti's own APIs, using an OmaPosti Pro account. Posti SmartShip
-is not supported.
+The plugin talks directly to Posti's own APIs: OmaPosti Pro API v2 for booking shipments and
+labels, and Posti API (version 2026-04) for pickup-point search. Posti SmartShip and OmaPosti Pro
+API v1 are not supported.
 
 ## Features
 
-✅ Available · 🚧 Next up · ⏳ Planned
+✅ Available · 🚧 Next up · ⏳ Planned · ❓ Not documented by Posti
 
 ### Shipping services
 
-Booking any of these needs Posti's shipment booking API, which the plugin does not support yet.
+Booking any of these needs OmaPosti Pro API v2, which the plugin does not support yet. Which
+services you can book depends on your Posti contract; some need a separate logistics or freight
+contract.
 
 | Shipping service | Status |
 | --- | --- |
@@ -43,27 +46,42 @@ Booking any of these needs Posti's shipment booking API, which the plugin does n
 | Pickup-point filters (parcel lockers, outdoor lockers, ...) | 🚧 |
 | Chosen pickup point checked at checkout and saved on the order | 🚧 |
 | Pickup point shown on the order in the Medusa admin | 🚧 |
-| Parcel tracking: orders marked delivered automatically | 🚧 |
-| Tracking link in the Medusa admin | 🚧 |
-| Tracking link in the customer's email | 🚧 |
 | Shipment booking from the Medusa admin | ⏳ |
-| Labels as PDF (A5 on A4 paper, or thermal labels) | ⏳ |
+| Tracking link in the Medusa admin | ⏳ |
+| Tracking link in the customer's email | ⏳ |
+| Labels as PDF or ZPL: A5, or thermal labels from 100 × 150 mm to 107 × 251 mm | ⏳ |
 | Labels for many orders at once | ⏳ |
-| Return slip printed with the label | ⏳ |
+| Return shipment booked together with the shipment, with its own label | ⏳ |
+| Return shipments booked separately | ⏳ |
 | Multi-parcel shipments | ⏳ |
 | Supplementary services | ⏳ |
 | Cash on delivery (Postiennakko) | ⏳ |
 | LQ and VAK (dangerous goods) shipments | ⏳ |
-| Customs documents for shipments outside the EU (CN23 and commercial invoice) | ⏳ |
+| Customs documents for shipments outside the EU (CN22 or CN23, pro forma or commercial invoice) | ⏳ |
 | Advance notice to the recipient | ⏳ |
 | Arrival notice to the recipient | ⏳ |
+| Pickup ordering: Posti collects the parcels from you | ⏳ |
+| Delivery time estimates at the storefront checkout | ⏳ |
+| Parcel tracking: orders marked delivered automatically | ❓ No tracking API in Posti's developer portal |
+| Cancelling a booked shipment | ❓ |
+| Shipping prices calculated by Posti | ❓ |
 
 ## Requirements
 
 - Medusa 2.20 or later
 - Node.js 20.19+ or 22.12+ (Medusa 2.23 itself needs Node 22.22+)
-- A Posti business contract and an OmaPosti Pro API key. The account's main user creates API
-  keys in OmaPosti Pro.
+- A Posti business contract with a logistics contract number (a Transport ID for freight).
+- OmaPosti Pro API v2 credentials (a client ID and client secret):
+  1. Your organisation's main user gives you the **API Manager** role in OmaPosti Pro, with your
+     contract numbers. This lets you log in to Posti's developer portal.
+  2. In the developer portal, create an application account user with the API role
+     **`shippingapi`**, and assign it the contract numbers you will ship with. Shipments can only
+     be booked for contract numbers assigned to it.
+  3. Copy the client secret straight away: the portal shows it only once.
+
+  API keys created in the OmaPosti Pro UI are for API v1 and do not work.
+- For pickup-point search (coming next): access to Posti API 2026-04, which is a separate API role
+  in the developer portal. How the plugin takes these credentials is not settled yet.
 
 ## Installation
 
@@ -83,7 +101,8 @@ module.exports = defineConfig({
       resolve: "@froze-labs/medusa-plugin-posti",
       options: {
         environment: process.env.POSTI_ENVIRONMENT, // "test" or "production"
-        apiKey: process.env.POSTI_API_KEY,
+        clientId: process.env.POSTI_CLIENT_ID,
+        clientSecret: process.env.POSTI_CLIENT_SECRET,
       },
     },
   ],
@@ -102,7 +121,8 @@ module.exports = defineConfig({
             id: "posti",
             options: {
               environment: process.env.POSTI_ENVIRONMENT, // "test" or "production"
-              apiKey: process.env.POSTI_API_KEY,
+              clientId: process.env.POSTI_CLIENT_ID,
+              clientSecret: process.env.POSTI_CLIENT_SECRET,
             },
           },
         ],
@@ -120,10 +140,15 @@ location in the Medusa admin before creating shipping options with it.
 | Option | Required | Description |
 | --- | --- | --- |
 | `environment` | Yes | `"test"` or `"production"`: which Posti servers to use. There is no default, so live parcels are never booked by accident. |
-| `apiKey` | Yes | Your OmaPosti Pro API key. |
+| `clientId` | Yes | Client ID of your developer-portal application account user (API role `shippingapi`). |
+| `clientSecret` | Yes | Client secret of the same application account user. |
 
-The credential options may still change before the first release, once they have been checked
-against Posti's current API access.
+Posti's test environment for OmaPosti Pro API v2 is available on request: order test credentials
+through the support form in Posti's developer portal ("Registration to sandbox"). Posti's
+pickup-point search has no test environment, so the plugin will use production for it in both
+environments.
+
+More options (contract number, sender address, label format) will be added with shipment booking.
 
 Medusa refuses to start if the options are invalid, with a message naming each problem, such as
 `Posti plugin: invalid options: environment: required`. Messages never include option values,
@@ -177,7 +202,7 @@ Add a changeset with `npx changeset` in any pull request that changes the publis
 | `src/providers/posti` | The fulfillment provider (`identifier: "posti"`) |
 | `src/lib` | Shared code, such as plugin option validation |
 | `src/api` | Store and admin API routes (planned: pickup points) |
-| `src/jobs` | Scheduled jobs (planned: tracking) |
+| `src/jobs` | Scheduled jobs (planned: pickup-point sync) |
 | `src/workflows` | Workflows exported by the plugin |
 | `src/admin` | Admin widgets and pages |
 | `src/modules`, `src/links`, `src/subscribers` | Data models, module links, event subscribers |
